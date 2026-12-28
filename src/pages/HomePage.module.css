@@ -1,54 +1,41 @@
-/* Khoi ban do noi len mep duoi banner (xem --hero-overlap). */
-.mapSection {
-  position: relative;
-  z-index: 3;
-  margin-top: calc(-1 * var(--hero-overlap));
+/* Khoi kham pha dia diem noi bat dat ngay duoi Hero tren nen trang xam sach. */
+.discoverSection {
+  padding-top: 40px;
 }
 
-/* Hang "Tin tuc | Thong bao". */
-.newsRow {
-  padding-top: 72px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  grid-template-areas: "news notices";
-  align-items: start;
-  column-gap: 28px;
-  row-gap: 24px;
-}
-
-.news {
-  grid-area: news;
-}
-
-.notices {
-  grid-area: notices;
-}
-
+/* Khoi tien ich cong dan so dat ngay duoi Kham pha theo khung giao dien moi. */
 .extras {
-  padding-top: 72px;
+  padding-top: 48px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 24px;
   align-items: start;
 }
 
-@media (max-width: 960px) {
-  .newsRow {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "news"
-      "notices";
-  }
+/* Khoi ban do tuong tac tach khoi phan tien ich phia tren. */
+.mapSection {
+  padding-top: 56px;
+}
+
+/* Khoi "Tin tuc & Thong tin chinh quyen" (da gop tab Thong bao + 3 the nhanh). */
+.newsRow {
+  padding-top: 64px;
 }
 
 @media (max-width: 760px) {
-  .newsRow,
+  .discoverSection {
+    padding-top: 28px;
+  }
+
   .extras {
     padding-top: 32px;
   }
 
+  .mapSection {
+    padding-top: 36px;
+  }
+
   .newsRow {
-    row-gap: 20px;
+    padding-top: 36px;
   }
 }

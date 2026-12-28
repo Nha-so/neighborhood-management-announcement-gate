@@ -27,7 +27,7 @@
 .primary {
   background: var(--grad-primary);
   color: #fff;
-  box-shadow: 0 8px 18px -8px rgba(11, 92, 173, 0.6);
+  box-shadow: 0 8px 18px -8px rgba(3, 105, 161, 0.55);
 }
 
 .primary:hover:not(:disabled) {
@@ -39,7 +39,7 @@
 .outline {
   background: var(--surface);
   color: var(--primary);
-  border-color: rgba(11, 92, 173, 0.35);
+  border-color: rgba(3, 105, 161, 0.35);
 }
 
 .outline:hover:not(:disabled) {

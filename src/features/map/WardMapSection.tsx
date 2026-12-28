@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, LoadingSpinner } from "@/components/common/StatusStates";
 import { useNeighborhoodStats } from "@/features/neighborhoods/useNeighborhoodOverview";
@@ -10,6 +11,7 @@ import { googleMapsDirectionsUrl } from "@/utils/googleMaps";
 import { resolveAssetUrl } from "@/utils/resolveAssetUrl";
 import { neighborhoodGeometry } from "./neighborhoodGeometry";
 import { MapErrorBoundary } from "./MapErrorBoundary";
+import type { MapFocusTarget, MapSearchRequest } from "./mapTypes";
 import { usePublicPois, type PublicPoi } from "./usePublicPois";
 import { PoiCategoryIcon } from "./PoiCategoryIcon";
 import { poiColorStyle } from "./poiAppearance";
@@ -81,14 +83,25 @@ function NeighborhoodListCard({ item, stats, selected, onSelect }: {
   );
 }
 
-export function WardMapSection({ className }: { className?: string }) {
+type WardMapSectionProps = {
+  className?: string;
+  externalSearch?: MapSearchRequest | null;
+  focusTarget?: MapFocusTarget | null;
+};
+
+export function WardMapSection({ className, externalSearch, focusTarget }: WardMapSectionProps) {
   const { ward, city } = useSiteIdentity();
+  const queryClient = useQueryClient();
   const { data, isLoading, isError, refetch } = useNeighborhoods();
   const neighborhoods = data?.items ?? EMPTY_NEIGHBORHOODS;
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedPoiId, setSelectedPoiId] = useState<string | null>(null);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [activeFocusTarget, setActiveFocusTarget] = useState<MapFocusTarget | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const lastSearchRequestId = useRef<number | null>(null);
+  const lastFocusRequestId = useRef<number | null>(null);
   const typeQuery = usePublicPois([]);
   const showPois = selectedTypes.length > 0;
   const searchText = normalize(query.trim());
@@ -97,6 +110,7 @@ export function WardMapSection({ className }: { className?: string }) {
   // filter runs locally so typing doesn't trigger more requests.
   const searchAllPois = !showPois && searchText.length > 0;
   const allTypeKeys = useMemo(() => (typeQuery.data?.categories ?? []).map(type => type.key), [typeQuery.data]);
+  const allSelection = useMemo(() => [...allTypeKeys].sort().join(","), [allTypeKeys]);
   const poiQuery = usePublicPois(showPois ? selectedTypes : searchAllPois ? allTypeKeys : []);
   const pois = showPois || searchAllPois ? poiQuery.data?.items ?? EMPTY_POIS : EMPTY_POIS;
   const filtered = useMemo(() => {
@@ -127,12 +141,54 @@ export function WardMapSection({ className }: { className?: string }) {
       panel.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
     }
   }, [selectedId, selectedPoiId]);
-  const selectNeighborhood = useCallback((id: string) => { setSelectedId(id); setSelectedPoiId(null); }, []);
-  const selectPoi = useCallback((id: string) => { setSelectedPoiId(id); setSelectedId(null); }, []);
+  const scrollToMap = useCallback(() => {
+    const el = sectionRef.current ?? document.getElementById("ban-do");
+    if (!el) return;
+    const headerH = document.querySelector("header")?.getBoundingClientRect().height ?? 76;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - (headerH + 16));
+    window.scrollTo({ top: targetY, behavior: reducedMotion ? "auto" : "smooth" });
+  }, []);
+  useEffect(() => {
+    if (!externalSearch || lastSearchRequestId.current === externalSearch.requestId) return;
+    lastSearchRequestId.current = externalSearch.requestId;
+    setSelectedTypes([]);
+    setQuery(externalSearch.query);
+    setSelectedId(null);
+    setSelectedPoiId(null);
+    setActiveFocusTarget(null);
+    scrollToMap();
+  }, [externalSearch, scrollToMap]);
+  useEffect(() => {
+    if (!focusTarget || lastFocusRequestId.current === focusTarget.requestId) return;
+    lastFocusRequestId.current = focusTarget.requestId;
+    setSelectedId(null);
+    setSelectedPoiId(null);
+    scrollToMap();
+    const cachedAllPois = allSelection
+      ? queryClient.getQueryData<{ items: PublicPoi[] }>(["public-pois", allSelection])
+      : undefined;
+    const candidatePois = cachedAllPois?.items ?? poiQuery.data?.items ?? EMPTY_POIS;
+    const needle = normalize((focusTarget.matchQuery || focusTarget.title).trim());
+    const match = needle
+      ? candidatePois.find(point => normalize(`${point.name} ${point.address}`).includes(needle))
+      : undefined;
+    if (match) {
+      setSelectedTypes([match.category]);
+      setQuery("");
+      setSelectedPoiId(match.id);
+      setActiveFocusTarget(null);
+    } else {
+      setActiveFocusTarget(focusTarget);
+    }
+  }, [focusTarget, allSelection, queryClient, poiQuery.data, scrollToMap]);
+  const selectNeighborhood = useCallback((id: string) => { setSelectedId(id); setSelectedPoiId(null); setActiveFocusTarget(null); }, []);
+  const selectPoi = useCallback((id: string) => { setSelectedPoiId(id); setSelectedId(null); setActiveFocusTarget(null); }, []);
   const toggleType = (key: string) => {
     setSelectedTypes(current => current.includes(key) ? current.filter(type => type !== key) : [...current, key]);
     setQuery("");
     setSelectedPoiId(null);
+    setActiveFocusTarget(null);
   };
   // The <li> is the card; the name button stretches over it (::after) so the
   // whole card selects the POI, while the directions button sits above that
@@ -157,7 +213,7 @@ export function WardMapSection({ className }: { className?: string }) {
   </>;
 
   return (
-    <section id="ban-do" className={cn(styles.card, className)} aria-labelledby="ban-do-title">
+    <section ref={sectionRef} id="ban-do" className={cn(styles.card, className)} aria-labelledby="ban-do-title">
       <div className={styles.heading}>
         <div>
           <h2 id="ban-do-title" className={styles.title}>Bản đồ Tổ dân phố & địa điểm tiện ích</h2>
@@ -167,7 +223,7 @@ export function WardMapSection({ className }: { className?: string }) {
       </div>
       <div>
         <div className={styles.categoryStrip} role="group" aria-label="Loại địa điểm trên bản đồ (có thể chọn nhiều loại)" tabIndex={0}>
-          <button className={cn(styles.categoryChip, !showPois && styles.activeChip)} type="button" aria-pressed={!showPois} onClick={() => { setSelectedTypes([]); setQuery(""); setSelectedPoiId(null); }}><span className={styles.chipIcon} aria-hidden="true">📍</span><span className={styles.chipLabel}>Tổ dân phố</span></button>
+          <button className={cn(styles.categoryChip, !showPois && styles.activeChip)} type="button" aria-pressed={!showPois} onClick={() => { setSelectedTypes([]); setQuery(""); setSelectedPoiId(null); setActiveFocusTarget(null); }}><span className={styles.chipIcon} aria-hidden="true"><PoiCategoryIcon category="neighborhood" /></span><span className={styles.chipLabel}>Tổ dân phố</span></button>
           {typeQuery.data?.categories.map(type => <button key={type.key} type="button" style={poiColorStyle(type.key)} className={cn(styles.categoryChip, styles.poiCategoryChip, selectedTypes.includes(type.key) && styles.activeChip)} aria-pressed={selectedTypes.includes(type.key)} onClick={() => toggleType(type.key)}><span className={styles.chipIcon} aria-hidden="true"><PoiCategoryIcon category={type.key} /></span><span className={styles.chipLabel}>{type.label}</span></button>)}
         </div>
         {typeQuery.isLoading && <p className={styles.meta} role="status">Đang tải loại địa điểm…</p>}
@@ -176,7 +232,7 @@ export function WardMapSection({ className }: { className?: string }) {
       <div className={styles.layout}>
         <div className={styles.sidebar}>
           <label className={styles.searchLabel} htmlFor="map-neighborhood-search">{showPois ? "Tìm địa điểm trong loại đã chọn" : "Tìm Tổ dân phố, đường, ngõ hoặc địa điểm"}</label>
-          <input id="map-neighborhood-search" type="search" className={styles.search} placeholder={showPois ? "Nhập tên hoặc địa chỉ địa điểm…" : "Tên tổ, tuyến đường, nhà thuốc, quán cà phê…"} value={query} onChange={event => { setQuery(event.target.value); setSelectedPoiId(null); }} />
+          <input id="map-neighborhood-search" type="search" className={styles.search} placeholder={showPois ? "Nhập tên hoặc địa chỉ địa điểm…" : "Tên tổ, tuyến đường, nhà thuốc, quán cà phê…"} value={query} onChange={event => { setQuery(event.target.value); setSelectedPoiId(null); setActiveFocusTarget(null); }} />
           {(showPois ? poiQuery.isLoading : isLoading) && <LoadingSpinner />}
           {(showPois ? poiQuery.isError : isError) && <>
             <ErrorState message={showPois ? "Không thể tải địa điểm tiện ích." : "Không thể tải thông tin Tổ dân phố."} />
@@ -216,8 +272,8 @@ export function WardMapSection({ className }: { className?: string }) {
           </>}
         </div>
         <div className={styles.frame}>
-          {mappedCount > 0 || filteredPois.length > 0 ? <MapErrorBoundary fallback={fallback}><Suspense fallback={<LoadingSpinner />}>
-            <NeighborhoodBoundaryMap neighborhoods={neighborhoods} selectedId={selectedId} onSelect={selectNeighborhood} pois={filteredPois} selectedPoiId={selectedPoiId} onSelectPoi={selectPoi} fallback={fallback} />
+          {mappedCount > 0 || filteredPois.length > 0 || Boolean(activeFocusTarget) ? <MapErrorBoundary fallback={fallback}><Suspense fallback={<LoadingSpinner />}>
+            <NeighborhoodBoundaryMap neighborhoods={neighborhoods} selectedId={selectedId} onSelect={selectNeighborhood} pois={filteredPois} selectedPoiId={selectedPoiId} onSelectPoi={selectPoi} focusTarget={activeFocusTarget} fallback={fallback} />
           </Suspense></MapErrorBoundary> : fallback}
         </div>
       </div>
@@ -231,7 +287,13 @@ export function WardMapSection({ className }: { className?: string }) {
             <p className={styles.meta}>{categoryLabel(selectedPoi.category)} · Địa điểm đã được xác minh trong danh mục tiện ích.</p>
             <a className={cn(styles.mapsButton, styles.mapsButtonLarge)} href={googleMapsDirectionsUrl(selectedPoi.lat, selectedPoi.lng)} target="_blank" rel="noopener noreferrer">Chỉ đường trên Google Maps →</a>
           </div>
-        </div> :<p>Chọn một Tổ dân phố hoặc địa điểm trong danh sách hay trên bản đồ để xem chi tiết và chỉ đường.</p>}
+        </div> : activeFocusTarget ? <div className={styles.poiDetail}>
+          <div className={styles.poiDetailInfo}>
+            <h3 className={styles.poiHeading}>{activeFocusTarget.title}</h3>
+            {activeFocusTarget.subtitle && <p>{activeFocusTarget.subtitle}</p>}
+            <a className={cn(styles.mapsButton, styles.mapsButtonLarge)} href={googleMapsDirectionsUrl(activeFocusTarget.lat, activeFocusTarget.lng)} target="_blank" rel="noopener noreferrer">Chỉ đường trên Google Maps →</a>
+          </div>
+        </div> : <p>Chọn một Tổ dân phố hoặc địa điểm trong danh sách hay trên bản đồ để xem chi tiết và chỉ đường.</p>}
       </div>}
     </section>
   );

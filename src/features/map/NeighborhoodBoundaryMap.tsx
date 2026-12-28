@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { Map as MapInstance, StyleSpecification } from "maplibre-gl";
-import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { PublicNeighborhood } from "@/types/neighborhood";
 import { googleMapsDirectionsUrl } from "@/utils/googleMaps";
 import { resolveAssetUrl } from "@/utils/resolveAssetUrl";
+import { ensureMapWorker } from "./mapWorker";
+import type { MapFocusTarget } from "./mapTypes";
 import type { PublicPoi } from "./usePublicPois";
 import { geometryBounds, neighborhoodFeatures, neighborhoodGeometry } from "./neighborhoodGeometry";
 import { createPoiIcon, getPoiAppearance } from "./poiAppearance";
 import styles from "./WardMapSection.module.css";
 
-// Vite must bundle this worker; otherwise a VPS build shows tiles without data.
-maplibregl.setWorkerUrl(mapWorkerUrl);
+ensureMapWorker();
 
 const rasterFallback: StyleSpecification = {
   version: 8,
@@ -31,10 +31,11 @@ type Props = {
   pois: PublicPoi[];
   selectedPoiId: string | null;
   onSelectPoi: (id: string) => void;
+  focusTarget?: MapFocusTarget | null;
   fallback: ReactNode;
 };
 
-export default function NeighborhoodBoundaryMap({ neighborhoods, selectedId, onSelect, pois, selectedPoiId, onSelectPoi, fallback }: Props) {
+export default function NeighborhoodBoundaryMap({ neighborhoods, selectedId, onSelect, pois, selectedPoiId, onSelectPoi, focusTarget, fallback }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapInstance | null>(null);
   const markerButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -88,8 +89,8 @@ export default function NeighborhoodBoundaryMap({ neighborhoods, selectedId, onS
             if (layer.type === "symbol" && /poi|housenumber/i.test(layer.id)) current.removeLayer(layer.id);
           }
           current.addSource("neighborhoods", { type: "geojson", data });
-          current.addLayer({ id: "areas", type: "fill", source: "neighborhoods", paint: { "fill-color": "#0d4b91", "fill-opacity": 0.15 } });
-          current.addLayer({ id: "outlines", type: "line", source: "neighborhoods", paint: { "line-color": "#0d4b91", "line-width": 2 } });
+          current.addLayer({ id: "areas", type: "fill", source: "neighborhoods", paint: { "fill-color": "#0284c7", "fill-opacity": 0.15 } });
+          current.addLayer({ id: "outlines", type: "line", source: "neighborhoods", paint: { "line-color": "#0284c7", "line-width": 2 } });
           if (data.features.length) {
             const bounds = new maplibregl.LngLatBounds();
             data.features.forEach(feature => {
@@ -200,9 +201,65 @@ export default function NeighborhoodBoundaryMap({ neighborhoods, selectedId, onS
       content.append(image);
     }
     content.append(heading, address, directions);
-    const popup = new maplibregl.Popup({ closeButton: false, className: styles.poiPopup, offset: 24, maxWidth: "280px" }).setLngLat([poi.lng, poi.lat]).setDOMContent(content).addTo(map);
+    const popup = new maplibregl.Popup({ closeButton: false, focusAfterOpen: false, className: styles.poiPopup, offset: 24, maxWidth: "280px" }).setLngLat([poi.lng, poi.lat]).setDOMContent(content).addTo(map);
     return () => { popup.remove(); };
   }, [pois, selectedPoiId, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map?.getLayer("areas") || !focusTarget) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    map.flyTo({ center: [focusTarget.lng, focusTarget.lat], zoom: 16, duration: reducedMotion ? 0 : 900, essential: true });
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = styles.poiMarker;
+    button.style.setProperty("--poi-color", "#0369a1");
+    button.setAttribute("aria-label", focusTarget.title);
+    button.title = focusTarget.title;
+    const badge = document.createElement("span");
+    badge.className = styles.markerBadge;
+    badge.append(createPoiIcon("default"));
+    button.append(badge);
+    const marker = new maplibregl.Marker({ element: button, anchor: "center" }).setLngLat([focusTarget.lng, focusTarget.lat]).addTo(map);
+    const content = document.createElement("div");
+    content.className = styles.poiPopupContent;
+    const heading = document.createElement("div");
+    heading.className = styles.poiHeading;
+    const icon = document.createElement("span");
+    icon.className = styles.poiBadge;
+    icon.style.setProperty("--poi-color", "#0369a1");
+    icon.append(createPoiIcon("default"));
+    const title = document.createElement("strong");
+    title.textContent = focusTarget.title;
+    heading.append(icon, title);
+    content.append(heading);
+    if (focusTarget.subtitle) {
+      const subtitle = document.createElement("p");
+      subtitle.className = styles.poiPopupAddress;
+      subtitle.textContent = focusTarget.subtitle;
+      content.append(subtitle);
+    }
+    const directions = document.createElement("a");
+    directions.href = googleMapsDirectionsUrl(focusTarget.lat, focusTarget.lng);
+    directions.target = "_blank";
+    directions.rel = "noopener noreferrer";
+    directions.textContent = "Chỉ đường trên Google Maps →";
+    directions.setAttribute("aria-label", `Chỉ đường đến ${focusTarget.title} trên Google Maps`);
+    directions.className = styles.mapsButton;
+    directions.style.setProperty("--poi-color", "#0369a1");
+    content.append(directions);
+    const popup = new maplibregl.Popup({ closeButton: false, focusAfterOpen: false, className: styles.poiPopup, offset: 24, maxWidth: "280px" }).setLngLat([focusTarget.lng, focusTarget.lat]).setDOMContent(content).addTo(map);
+    const handleMarkerClick = (event: MouseEvent) => {
+      event.stopPropagation();
+      if (!popup.isOpen()) popup.addTo(map);
+    };
+    button.addEventListener("click", handleMarkerClick);
+    return () => {
+      button.removeEventListener("click", handleMarkerClick);
+      popup.remove();
+      marker.remove();
+    };
+  }, [focusTarget, ready]);
 
   if (failed) return <>{fallback}</>;
   return <div className={styles.mapSurface} aria-busy={!ready}>

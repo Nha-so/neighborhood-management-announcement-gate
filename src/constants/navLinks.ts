@@ -8,8 +8,8 @@ export type NavLink = {
 
 export const navLinks: NavLink[] = [
   { to: "/", label: "Trang chủ", route: true },
-  { to: "/#ban-do", label: "Bản đồ Tổ dân phố" },
-  { to: "/thong-tin-to-dan-pho", label: "Thông tin Tổ dân phố", route: true },
-  { to: "/#tin-tuc", label: "Tin tức" },
-  { to: "#lien-he", label: "Liên hệ" },
+  { to: "/#kham-pha", label: "Khám phá cảnh quan" },
+  { to: "/#lien-ket", label: "Tiện ích công dân" },
+  { to: "/#ban-do", label: "Bản đồ chi tiết" },
+  { to: "/#tin-tuc", label: "Tin tức & Chính quyền" },
 ];

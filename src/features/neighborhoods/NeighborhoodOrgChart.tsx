@@ -6,7 +6,7 @@ import styles from "./NeighborhoodOrgChart.module.css";
 // Mau nhan dien theo loai to chuc - chi de de phan biet, khong mang nghia nghiep vu.
 const UNIT_COLORS: Record<OrgUnitType, string> = {
   party: "#b3261e",
-  management: "#0d4b91",
+  management: "#0369a1",
   front: "#9a5b00",
   veterans: "#3f6b2a",
   women: "#a3236f",

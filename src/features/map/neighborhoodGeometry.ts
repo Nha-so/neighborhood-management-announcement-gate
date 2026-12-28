@@ -40,3 +40,46 @@ export function geometryBounds(geometry: Polygon | MultiPolygon): [number, numbe
     Math.max(bounds[2], point[0]), Math.max(bounds[3], point[1]),
   ], [Infinity, Infinity, -Infinity, -Infinity]);
 }
+
+const EARTH_RADIUS_M = 6_378_137;
+const DEG_TO_RAD = Math.PI / 180;
+
+function ringAreaM2(ring: Position[]): number {
+  if (ring.length < 4) return 0;
+  let sum = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const p1 = ring[i];
+    const p2 = ring[i + 1];
+    sum += (p2[0] - p1[0]) * DEG_TO_RAD * (2 + Math.sin(p1[1] * DEG_TO_RAD) + Math.sin(p2[1] * DEG_TO_RAD));
+  }
+  return Math.abs((sum * EARTH_RADIUS_M * EARTH_RADIUS_M) / 2);
+}
+
+function polygonAreaM2(rings: Position[][]): number {
+  if (rings.length === 0) return 0;
+  let area = ringAreaM2(rings[0]);
+  for (let i = 1; i < rings.length; i++) {
+    area = Math.max(0, area - ringAreaM2(rings[i]));
+  }
+  return area;
+}
+
+/**
+ * Tinh tong dien tich (m2) tu cac da giac ranh gioi TDP khi API thong ke chua
+ * khai bao totals.area. Tra null neu chua co da giac hop le nao.
+ */
+export function totalNeighborhoodsAreaM2(items: PublicNeighborhood[]): number | null {
+  let total = 0;
+  let counted = 0;
+  for (const item of items) {
+    const geometry = neighborhoodGeometry(item);
+    if (!geometry) continue;
+    if (geometry.type === "Polygon") {
+      total += polygonAreaM2(geometry.coordinates);
+    } else {
+      for (const poly of geometry.coordinates) total += polygonAreaM2(poly);
+    }
+    counted += 1;
+  }
+  return counted > 0 && total > 0 ? total : null;
+}

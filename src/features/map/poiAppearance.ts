@@ -1,37 +1,121 @@
 import type { CSSProperties } from "react";
+import {
+  getPoiIconNodes,
+  POI_ICON_VIEWBOX,
+  type PoiIconKey,
+  type PoiSvgNode,
+} from "./poiIconDefs";
 
-type PoiAppearance = { label: string; color: string; paths: string[] };
-
-const APPEARANCES: Record<string, PoiAppearance> = {
-  restaurant: { label: "Nhà hàng / Quán ăn", color: "#c2410c", paths: ["M4 3v6a2 2 0 0 0 4 0V3M6 3v18M15 3v8h5V3c-3 0-5 3-5 8M20 11v10"] },
-  cafe: { label: "Cà phê", color: "#854d0e", paths: ["M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h18M6 2v3M10 2v3M14 2v3"] },
-  gas: { label: "Cây xăng", color: "#b91c1c", paths: ["M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h12M7 6h4v5H7ZM14 13h2a2 2 0 0 1 2 2v3a2 2 0 0 0 4 0V9l-4-4M19 6v4h3"] },
-  school: { label: "Trường học", color: "#6d28d9", paths: ["M2 8l10-5 10 5-10 5L2 8ZM6 10v7c4 3 8 3 12 0v-7M22 8v9"] },
-  market: { label: "Chợ / Siêu thị", color: "#047857", paths: ["M3 3h2l3 13h11l3-9H6M9 21h.01M18 21h.01M9 7v5M14 7v5M19 7v5"] },
-  clinic: { label: "Y tế", color: "#0369a1", paths: ["M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"] },
-  pharmacy: { label: "Nhà thuốc", color: "#0f766e", paths: ["M9 4a6 6 0 0 1 9 9l-5 5a6 6 0 0 1-9-9l5-5ZM8 5l11 11"] },
-  bus: { label: "Điểm xe buýt", color: "#1d4ed8", paths: ["M5 18V5c0-4 14-4 14 0v13H5ZM5 11h14M5 5h14M8 15h.01M16 15h.01M7 18v3M17 18v3"] },
-  atm: { label: "Ngân hàng / ATM", color: "#a16207", paths: ["M2 9l10-6 10 6H2ZM4 21h16M6 12v6M12 12v6M18 12v6"] },
-  hair_salon: { label: "Cắt tóc", color: "#be185d", paths: ["M9 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0ZM9 18a3 3 0 1 0-6 0 3 3 0 0 0 6 0ZM8 10l13 11M8 16L21 3"] },
-  park: { label: "Công viên", color: "#3f6212", paths: ["M12 2l6 7h-3l5 7H4l5-7H6l6-7ZM12 16v6M8 22h8"] },
+export type PoiAppearance = {
+  label: string;
+  color: string;
+  iconKey: PoiIconKey;
 };
-const DEFAULT: PoiAppearance = { label: "Địa điểm", color: "#475569", paths: ["M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z"] };
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+const APPEARANCES: Readonly<Record<PoiIconKey, PoiAppearance>> = {
+  restaurant: { label: "Nhà hàng / Quán ăn", color: "#c2410c", iconKey: "restaurant" },
+  cafe: { label: "Cà phê", color: "#854d0e", iconKey: "cafe" },
+  gas: { label: "Cây xăng", color: "#dc2626", iconKey: "gas" },
+  school: { label: "Trường học", color: "#7c3aed", iconKey: "school" },
+  market: { label: "Chợ / Siêu thị", color: "#059669", iconKey: "market" },
+  clinic: { label: "Y tế", color: "#0284c7", iconKey: "clinic" },
+  pharmacy: { label: "Nhà thuốc", color: "#0d9488", iconKey: "pharmacy" },
+  bus: { label: "Điểm xe buýt", color: "#2563eb", iconKey: "bus" },
+  atm: { label: "Ngân hàng / ATM", color: "#b45309", iconKey: "atm" },
+  hair_salon: { label: "Cắt tóc", color: "#be185d", iconKey: "hair_salon" },
+  park: { label: "Công viên", color: "#3f6212", iconKey: "park" },
+  neighborhood: { label: "Tổ dân phố", color: "#0f766e", iconKey: "neighborhood" },
+  heritage: { label: "Di tích / Đình – Chùa", color: "#b45309", iconKey: "heritage" },
+  admin: { label: "Cơ quan hành chính", color: "#0f766e", iconKey: "admin" },
+  mall: { label: "Trung tâm thương mại", color: "#a21caf", iconKey: "mall" },
+  lake: { label: "Hồ điều hòa", color: "#0284c7", iconKey: "lake" },
+  default: { label: "Địa điểm", color: "#0f766e", iconKey: "default" },
+};
 
 export function getPoiAppearance(category: string): PoiAppearance {
-  return Object.prototype.hasOwnProperty.call(APPEARANCES, category) ? APPEARANCES[category] : DEFAULT;
+  return Object.prototype.hasOwnProperty.call(APPEARANCES, category)
+    ? APPEARANCES[category as PoiIconKey]
+    : APPEARANCES.default;
 }
 
 export function poiColorStyle(category: string): CSSProperties {
   return { "--poi-color": getPoiAppearance(category).color } as CSSProperties;
 }
 
-export function createPoiIcon(category: string): SVGSVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" })) svg.setAttribute(key, value);
-  for (const d of getPoiAppearance(category).paths) {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", d);
-    svg.append(path);
+function applyPaintAttrs(el: SVGElement, node: PoiSvgNode): void {
+  if (node.fill !== undefined) el.setAttribute("fill", node.fill);
+  if (node.fillOpacity !== undefined) el.setAttribute("fill-opacity", String(node.fillOpacity));
+  if (node.stroke !== undefined) el.setAttribute("stroke", node.stroke);
+  if (node.strokeWidth !== undefined) el.setAttribute("stroke-width", String(node.strokeWidth));
+  if (node.strokeOpacity !== undefined) el.setAttribute("stroke-opacity", String(node.strokeOpacity));
+  if (node.strokeLinecap !== undefined) el.setAttribute("stroke-linecap", node.strokeLinecap);
+  if (node.strokeLinejoin !== undefined) el.setAttribute("stroke-linejoin", node.strokeLinejoin);
+  if (node.opacity !== undefined) el.setAttribute("opacity", String(node.opacity));
+  if (node.transform !== undefined) el.setAttribute("transform", node.transform);
+}
+
+function createSvgNode(node: PoiSvgNode): SVGElement {
+  let el: SVGElement;
+  switch (node.tag) {
+    case "path": {
+      el = document.createElementNS(SVG_NS, "path");
+      el.setAttribute("d", node.d);
+      break;
+    }
+    case "rect": {
+      el = document.createElementNS(SVG_NS, "rect");
+      el.setAttribute("x", String(node.x));
+      el.setAttribute("y", String(node.y));
+      el.setAttribute("width", String(node.width));
+      el.setAttribute("height", String(node.height));
+      if (node.rx !== undefined) el.setAttribute("rx", String(node.rx));
+      if (node.ry !== undefined) el.setAttribute("ry", String(node.ry));
+      break;
+    }
+    case "circle": {
+      el = document.createElementNS(SVG_NS, "circle");
+      el.setAttribute("cx", String(node.cx));
+      el.setAttribute("cy", String(node.cy));
+      el.setAttribute("r", String(node.r));
+      break;
+    }
+    case "ellipse": {
+      el = document.createElementNS(SVG_NS, "ellipse");
+      el.setAttribute("cx", String(node.cx));
+      el.setAttribute("cy", String(node.cy));
+      el.setAttribute("rx", String(node.rx));
+      el.setAttribute("ry", String(node.ry));
+      break;
+    }
+    case "polygon": {
+      el = document.createElementNS(SVG_NS, "polygon");
+      el.setAttribute("points", node.points);
+      break;
+    }
+    case "line": {
+      el = document.createElementNS(SVG_NS, "line");
+      el.setAttribute("x1", String(node.x1));
+      el.setAttribute("y1", String(node.y1));
+      el.setAttribute("x2", String(node.x2));
+      el.setAttribute("y2", String(node.y2));
+      break;
+    }
+  }
+  applyPaintAttrs(el, node);
+  return el;
+}
+
+export function createPoiIcon(category: string, size = 24): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", POI_ICON_VIEWBOX);
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const node of getPoiIconNodes(getPoiAppearance(category).iconKey)) {
+    svg.append(createSvgNode(node));
   }
   return svg;
 }

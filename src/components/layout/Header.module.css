@@ -1,9 +1,7 @@
 /*
- * Header dinh tren dau trang, nen trang mo (glass) - logo, menu va dang nhap
- * tren cung mot hang o man hinh rong.
- *  >= 1600px: menu ngang + 2 nut dang nhap
- *  1280-1599: menu ngang + 1 nut "Dang nhap" tha xuong
- *  <= 1279px: nut menu (tha xuong) + nut "Dang nhap"
+ * Header dinh 2 tang tren desktop (> 760px) va 1 tang gon tren mobile (<= 760px):
+ *  - Hang 1: Logo + "DUONG NOI SO" | Pill so lieu that (tu >= 1024px) | 2 nut dang nhap (tu >= 1180px)
+ *  - Hang 2: Thanh dieu huong ngang 7 muc tren desktop; an vao nut hamburger tren mobile
  */
 .header {
   position: sticky;
@@ -11,32 +9,28 @@
   z-index: 50;
 }
 
-/* Header rong hon khung noi dung (1320px) de du cho logo + menu + 2 nut dang
-   nhap tren man hinh lon. */
-.header :global(.wrap) {
-  max-width: calc(1680px + 2 * var(--gutter));
-  padding-inline: var(--gutter);
-}
-
-/* Vien mau co (do - vang) mong tren cung: giu net nhan dien co quan nha nuoc. */
+/* Thanh mau xanh duong tuoi mong tren cung dong bo tong giao dien. */
 .accentBar {
   height: 3px;
-  background: linear-gradient(90deg, var(--accent) 0%, #e0262f 55%, var(--gold) 100%);
+  background: linear-gradient(90deg, #0284c7 0%, #2563eb 55%, #0ea5e9 100%);
 }
 
 .brandBar {
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
-  border-bottom: 1px solid rgba(11, 92, 173, 0.1);
-  box-shadow: 0 6px 24px -12px rgba(11, 60, 120, 0.18);
+  position: relative;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 24px -12px rgba(15, 23, 42, 0.14);
 }
 
-.brandRow {
+.topRow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 20px;
-  min-height: var(--header-height);
+  min-height: 68px;
+  padding-block: 8px;
 }
 
 .brand {
@@ -53,37 +47,33 @@
   color: var(--ink);
 }
 
-/* Logo tron: anh tai len duoc cat vua vong tron, vien trang + vong mau nhat de
-   logo sang/trong suot van ro tren nen trang. */
 .logo {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   background: #fff;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.18), 0 4px 12px rgba(200, 16, 46, 0.18);
+  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.18), 0 4px 12px rgba(200, 16, 46, 0.16);
   flex-shrink: 0;
 }
 
 .seal {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #e23a4f 0%, var(--accent) 60%, #9e0c24 100%);
   color: #fff;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.25), 0 4px 12px rgba(200, 16, 46, 0.25);
+  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.25), 0 4px 12px rgba(200, 16, 46, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  /* Chu nam gon trong vong tron: 2 dong co dinh (tu dau / phan con lai, xem
-     Seal trong Header.tsx), khong tu xuong dong them, chua le trong vien. */
   padding: 0 2px;
   overflow: hidden;
   white-space: nowrap;
-  font-size: 7.5px;
+  font-size: 6.5px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -93,14 +83,14 @@
 .brandText {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
 .eyebrow {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   color: var(--accent);
   text-transform: uppercase;
   white-space: nowrap;
@@ -113,62 +103,72 @@
 }
 
 .name {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.3;
+  padding-top: 1px;
   letter-spacing: -0.02em;
+  color: var(--primary-deep);
   white-space: nowrap;
-  /* Khong du cho: ket thuc bang "..." thay vi bi cat ngang chu. */
   overflow: hidden;
   text-overflow: ellipsis;
-  background: var(--grad-primary);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
-/* Menu ngang */
-.nav {
-  margin-inline: auto;
+.slogan {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.navList {
+/* Nhom phai hang 1: pill so lieu that + nut dang nhap + nut menu mobile */
+.topActions {
   display: flex;
   align-items: center;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
-.navLink {
+.statsPill {
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
+  gap: 10px;
+  min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
   color: var(--ink-mid);
-  text-decoration: none;
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.navLink:hover {
+.statItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.statIcon {
+  flex-shrink: 0;
   color: var(--primary);
-  background: var(--primary-tint);
 }
 
-.navLink.active {
-  color: var(--primary);
-  background: var(--primary-tint);
-  box-shadow: inset 0 0 0 1px rgba(11, 92, 173, 0.14);
+.statSep {
+  width: 1px;
+  height: 14px;
+  background: var(--field-line);
+  flex-shrink: 0;
 }
 
-/* Dang nhap */
 .authActions {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
@@ -177,19 +177,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: 999px;
   background: var(--surface);
   color: var(--primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  border: 1px solid rgba(11, 92, 173, 0.28);
+  border: 1px solid rgba(3, 105, 161, 0.3);
   cursor: pointer;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.2s var(--ease);
 }
 
 .loginButton:hover {
@@ -197,13 +197,13 @@
   background: var(--primary-tint);
 }
 
-/* Nut chinh (dang nhap cu dan / nut "Dang nhap" gop): nen gradient. */
+/* Nut chinh (dang nhap cu dan / nut "Dang nhap" gop): nen xanh Civic Sky-Blue. */
 .authActions > .loginButton:first-child,
 .authMenu > .loginButton {
   background: var(--grad-primary);
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 6px 16px -6px rgba(11, 92, 173, 0.55);
+  box-shadow: 0 6px 16px -6px rgba(3, 105, 161, 0.45);
 }
 
 .authActions > .loginButton:first-child:hover,
@@ -243,7 +243,7 @@
   top: calc(100% + 8px);
   right: 0;
   z-index: 30;
-  min-width: 250px;
+  min-width: 240px;
   margin: 0;
   padding: 8px;
   list-style: none;
@@ -257,7 +257,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 10px;
   color: var(--ink);
@@ -268,7 +268,7 @@
 }
 
 .authItem:hover {
-  color: var(--primary);
+  color: var(--primary-deep);
   background: var(--primary-tint);
 }
 
@@ -281,8 +281,8 @@
 
 .menuToggle {
   display: none;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -297,7 +297,58 @@
   background: var(--primary-tint);
 }
 
-@media (max-width: 1599px) {
+/* Hang 2 tren desktop: thanh dieu huong ngang 7 muc. */
+.navRow {
+  border-top: 1px solid var(--line-soft);
+}
+
+.nav {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--ink-mid);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navLink:hover {
+  color: var(--primary-deep);
+  background: var(--primary-tint);
+}
+
+.navLink.active {
+  color: var(--primary-deep);
+  background: var(--primary-tint);
+  box-shadow: inset 0 0 0 1px rgba(3, 105, 161, 0.16);
+}
+
+@media (max-width: 1179px) {
   .authActions {
     display: none;
   }
@@ -307,57 +358,18 @@
   }
 }
 
-/* Menu tha xuong duoi header. */
-@media (max-width: 1279px) {
-  .authMenu {
-    margin-left: auto;
-  }
-
-  .menuToggle {
-    display: flex;
-  }
-
-  .nav {
+@media (max-width: 1023px) {
+  .statsPill {
     display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    margin: 0;
-    padding: 8px var(--gutter) 14px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 24px 40px -20px rgba(11, 60, 120, 0.35);
-    border-radius: 0 0 var(--radius) var(--radius);
-  }
-
-  .nav.open {
-    display: block;
-  }
-
-  .navList {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-  }
-
-  .navLink {
-    display: flex;
-    min-height: 50px;
-    padding: 0 16px;
-    border-radius: 12px;
-    color: var(--ink);
-    font-size: 16px;
-  }
-
-  .navLink.active {
-    box-shadow: inset 4px 0 0 var(--primary);
   }
 }
 
+/* Mobile (<= 760px): header 1 tang gon, thanh nav chuyen thanh menu tha xuong. */
 @media (max-width: 760px) {
-  .brandRow {
-    gap: 8px;
+  .topRow {
+    gap: 10px;
+    min-height: 64px;
+    padding-block: 6px;
   }
 
   .brand {
@@ -366,8 +378,8 @@
 
   .logo,
   .seal {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
   }
 
   .seal {
@@ -375,7 +387,7 @@
   }
 
   .eyebrow {
-    font-size: 10.5px;
+    font-size: 10px;
     letter-spacing: 0.06em;
   }
 
@@ -391,16 +403,70 @@
     font-size: 16px;
   }
 
+  .slogan {
+    display: none;
+  }
+
+  .topActions {
+    gap: 8px;
+  }
+
   .loginButton {
-    min-height: 40px;
+    min-height: 38px;
     padding: 0 12px;
     font-size: 13px;
     gap: 6px;
   }
 
   .menuToggle {
-    width: 40px;
-    height: 40px;
+    display: flex;
+  }
+
+  .navRow {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    border-top: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 40px -20px rgba(15, 23, 42, 0.25);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  .navRowOpen {
+    display: block;
+  }
+
+  .nav {
+    display: block;
+    min-height: 0;
+    padding: 8px var(--gutter) 14px;
+    overflow-x: visible;
+  }
+
+  .navList {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0;
+  }
+
+  .navLink {
+    display: flex;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  .navLink.active {
+    color: var(--primary-deep);
+    background: var(--primary-tint);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(3, 105, 161, 0.16);
   }
 }
 
@@ -422,7 +488,7 @@
   }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 390px) {
   .logo,
   .seal {
     display: none;
@@ -430,5 +496,18 @@
 
   .name {
     font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loginButton,
+  .authChevron,
+  .navLink {
+    transition: none;
+  }
+
+  .authActions > .loginButton:first-child:hover,
+  .authMenu > .loginButton:hover {
+    transform: none;
   }
 }

@@ -75,7 +75,7 @@
 }
 
 .summary:hover {
-  background: #f4f9fe;
+  background: #f1f5f9;
 }
 
 .summary:hover .title {
@@ -114,8 +114,21 @@
   font-size: 14px;
   color: var(--ink-mid);
   white-space: pre-line;
-  background: #f6fafd;
+  background: #f8fafc;
   border-radius: 12px;
+}
+
+@media (min-width: 900px) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  .item:nth-child(2) {
+    border-top: 0;
+  }
 }
 
 @media (max-width: 760px) {

@@ -1,258 +1,800 @@
 .hero {
   position: relative;
+  min-height: clamp(500px, 62svh, 590px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: var(--grad-sky);
+  border-bottom: 1px solid #e0f2fe;
   overflow: hidden;
+  transition: min-height 0.4s var(--ease);
 }
 
-/* Lop mo dan xuong mau nen o mep duoi - khoi noi dung ben duoi (ban do) de
-   len mep banner trong lien mach, giong khoi tim kiem noi tren hero. */
-.hero::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 64px;
-  background: linear-gradient(180deg, rgba(243, 248, 252, 0) 0%, rgba(243, 248, 252, 0.55) 100%);
-  pointer-events: none;
-  z-index: 1;
+.heroExplore {
+  min-height: clamp(600px, 78svh, 800px);
 }
 
-/*
- * Khung banner rong het man hinh, cao theo ti le 16:9 nhung bi gioi han chieu
- * cao: dien thoai thay gan du anh, man hinh rong thi cat bot tren/duoi - phan
- * duoc giu lai theo --focus-y (admin chon cho tung anh). Khung co chieu cao co
- * dinh de cac anh khac ti le khong lam trang nhay khi chuyen anh.
- */
-.carousel {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: min(50vh, 480px);
-  min-height: 180px;
-  overflow: hidden;
-  background-color: var(--surface);
-  touch-action: pan-y;
+/* Fallback solid Cyan-Teal backdrop shown only if WebGL/style fails or before tiles paint. */
+.hero::before {
+  content: none;
 }
 
-.track,
-.slide {
+.mapLayer {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  background: #e0f2fe;
 }
 
-.slide {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
-}
-
-.slideActive {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.6s ease, visibility 0s;
-}
-
-.banner {
-  display: block;
+.mapCanvas {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center var(--focus-y, 50%);
-  user-select: none;
 }
 
-.arrow,
-.pause,
-.dot {
-  border: 0;
+/* Keep MapLibre compact (i) button at bottom-left, clear of bottom-right preset bar. */
+.mapCanvas :global(.maplibregl-ctrl-bottom-left) {
+  left: 16px;
+  bottom: 12px;
+  right: auto;
+  z-index: 4;
+}
+
+.mapCanvas :global(.maplibregl-ctrl-attrib.maplibregl-compact) {
+  margin: 0;
+}
+
+/* Floating 3D landmark pins created by Hero3DMap. */
+.mapPin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 8px;
+  border: 1.5px solid #0ea5e9;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0c4a6e;
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 6px 18px -6px rgba(14, 165, 233, 0.38);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
-.arrow:focus-visible,
-.pause:focus-visible,
-.dot:focus-visible {
-  outline: 2px solid #fff;
+.mapPin:hover {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+  transform: translateY(-2px);
+}
+
+.mapPin[data-active="true"] {
+  background: #0284c7;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.mapPin:focus-visible {
+  outline: 3px solid #0f172a;
   outline-offset: 2px;
 }
 
-.arrow {
-  position: absolute;
-  top: calc(50% - var(--hero-overlap) / 2);
-  translate: 0 -50%;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: #fff;
-  z-index: 2;
-  background: rgb(10 30 60 / 0.3);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgb(255 255 255 / 0.4);
-  opacity: 0;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
-}
-
-.arrowPrev {
-  left: 16px;
-}
-
-.arrowNext {
-  right: 16px;
-}
-
-.carousel:hover .arrow,
-.arrow:focus-visible {
-  opacity: 1;
-}
-
-.arrow:hover {
-  background: rgb(10 30 60 / 0.5);
-}
-
-.controls {
-  position: absolute;
-  left: 50%;
-  z-index: 2;
-  bottom: calc(var(--hero-overlap) + 14px);
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgb(10 30 60 / 0.32);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgb(255 255 255 / 0.22);
-}
-
-.pause {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border-radius: 50%;
-  color: #fff;
-  background: transparent;
-}
-
-.dot {
-  position: relative;
+.mapPinDot {
   width: 8px;
   height: 8px;
-  padding: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.55);
-  transition: width 0.25s ease, background-color 0.25s ease;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
 }
 
-/* Vung bam lon hon cham hien thi (de bam tren dien thoai). */
-.dot::after {
-  content: "";
-  position: absolute;
-  inset: -8px -4px;
+.mapPin[data-active="true"] .mapPinDot {
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
 }
 
-.dotActive {
-  width: 22px;
-  background: #fff;
+.mapPinLabel {
+  display: block;
 }
 
-/* Thiet bi cam ung khong co hover: luon hien mui ten (nho hon). */
-@media (hover: none) {
-  .arrow {
-    opacity: 1;
-    width: 36px;
-    height: 36px;
-  }
-
-  .arrowPrev {
-    left: 8px;
-  }
-
-  .arrowNext {
-    right: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide,
-  .slideActive,
-  .dot {
-    transition: none;
-  }
-}
-
-/* Chua co anh banner: dai "bau troi" gradient voi tieu de trang. */
-.inner {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 72px;
-  padding-bottom: calc(var(--hero-overlap) + 64px);
-}
-
-/* Hoa tiet: vong sang mo + luoi cham nhe. */
-.hero:not(:has(.carousel))::before {
-  content: "";
+/* Sunny airy scrim keeps 3D buildings bright and fresh around the glass card. */
+.scrim {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(520px 320px at 82% 18%, rgba(255, 255, 255, 0.16), transparent 70%),
-    radial-gradient(420px 260px at 8% 90%, rgba(255, 255, 255, 0.18), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(224, 242, 254, 0.48) 0%,
+    rgba(240, 249, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
   pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+
+.scrimExplore {
+  opacity: 0;
+}
+
+.scrimHidden {
+  opacity: 0;
+}
+
+/* Explore-mode top bar (status pill + high-contrast exit button). */
+.exploreBar {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  z-index: 5;
+  width: min(calc(100% - 2 * var(--gutter)), var(--container));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease), visibility 0s linear 0.25s;
+}
+
+.exploreBarVisible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease), visibility 0s;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -12px rgba(12, 74, 110, 0.35);
+  pointer-events: auto;
+}
+
+.statusPill strong {
+  font-weight: 800;
+  color: var(--primary-deep);
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.exitButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: #be123c;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.45);
+  pointer-events: auto;
+  transition: background-color 0.18s ease;
+}
+
+.exitButton:hover {
+  background: #9f1239;
+}
+
+.exitButton:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #0f172a;
+}
+
+/* Main content wrapper lets users drag the 3D map outside the centered column. */
+.inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(26px, 3.2vw, 40px);
+  padding-bottom: 66px;
+  pointer-events: none;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.28s ease, transform 0.28s var(--ease), visibility 0s;
+}
+
+.contentStack {
+  width: 100%;
+  max-width: 896px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.innerHidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.28s ease, transform 0.28s var(--ease), visibility 0s linear 0.28s;
+}
+
+.topPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #bae6fd;
+  color: var(--primary-deep);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px -10px rgba(2, 132, 199, 0.3);
+}
+
+.heroBadgeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  flex-shrink: 0;
+}
+
+.glassCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(22px, 2.8vw, 30px) clamp(18px, 3vw, 36px);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 24px;
+  box-shadow: 0 22px 48px -20px rgba(2, 132, 199, 0.24);
+  pointer-events: auto;
 }
 
 .title {
-  font-size: clamp(30px, 4vw, 46px);
+  font-size: clamp(22px, 2.9vw, 36px);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.22;
   letter-spacing: -0.025em;
-  color: #fff;
-  max-width: 22ch;
+  color: #0369a1;
+  max-width: 28ch;
   text-wrap: balance;
-  text-shadow: 0 2px 18px rgba(8, 40, 90, 0.25);
 }
 
 .lead {
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.92);
-  max-width: 56ch;
+  font-size: clamp(13.5px, 1.2vw, 15px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 58ch;
 }
 
-.leadShort {
+.searchForm {
+  width: 100%;
+  max-width: 680px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  background: var(--surface);
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px -12px rgba(2, 132, 199, 0.28);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchForm:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2), 0 8px 22px -12px rgba(2, 132, 199, 0.35);
+}
+
+.searchIcon {
+  flex-shrink: 0;
+  color: var(--sky);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: #64748b;
+}
+
+.searchInput:focus-visible {
+  outline: none;
+}
+
+.searchButton {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--grad-primary);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -8px rgba(2, 132, 199, 0.55);
+  transition: background 0.2s ease, transform 0.2s var(--ease);
+}
+
+.searchButton:hover {
+  background: var(--grad-primary-hover);
+  transform: translateY(-1px);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.tagsLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.tag {
+  min-height: 28px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: var(--primary-deep);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease);
+}
+
+.tag:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  transform: translateY(-1px);
+}
+
+.exploreTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background: linear-gradient(135deg, #047857 0%, #0f766e 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -6px rgba(16, 185, 129, 0.55);
+  transition: filter 0.18s ease, transform 0.18s var(--ease);
+}
+
+.exploreTrigger:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.exploreTrigger:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 4 highlight landmark buttons aligned flush with the glass card width. */
+.highlights {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.highlightCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px -14px rgba(2, 132, 199, 0.25);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s var(--ease);
+}
+
+.highlightCard:hover {
+  background: #ffffff;
+  border-color: var(--metric-color, #38bdf8);
+  box-shadow: 0 14px 28px -14px rgba(2, 132, 199, 0.34);
+  transform: translateY(-2px);
+}
+
+.highlightCard:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.highlightTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.highlightMetric {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--metric-color, var(--primary));
+  font-variant-numeric: tabular-nums;
+}
+
+.highlightLabel {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-mid);
+}
+
+.highlightArrow {
+  flex-shrink: 0;
+  color: var(--metric-color, var(--primary));
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.18s ease, transform 0.2s var(--ease);
+}
+
+.highlightCard:hover .highlightArrow,
+.highlightCard:focus-visible .highlightArrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Always-visible bottom-right frosted 3D camera preset bar (full-width on mobile). */
+.presetWrap {
+  position: absolute;
+  left: auto;
+  right: 16px;
+  bottom: 12px;
+  translate: none;
+  z-index: 4;
+  display: flex;
+  justify-content: flex-end;
+  max-width: calc(100% - 68px);
+  padding: 0;
+  pointer-events: none;
+}
+
+.presetBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  border-radius: 12px;
+  border: 1px solid #bae6fd;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px -10px rgba(2, 132, 199, 0.28);
+  pointer-events: auto;
+}
+
+.presetLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary-deep);
+  flex-shrink: 0;
+}
+
+.presetLabel svg,
+.orbitBtn svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.presetBar::-webkit-scrollbar {
   display: none;
 }
 
+.presetBtn,
+.orbitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-mid);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.presetBtn:hover,
+.orbitBtn:hover {
+  background: var(--primary-tint);
+  color: var(--primary-deep);
+}
+
+.presetBtn:focus-visible,
+.orbitBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.presetBtnActive,
+.presetBtnActive:hover {
+  background: var(--grad-primary);
+  color: #ffffff;
+}
+
+.orbitBtnActive,
+.orbitBtnActive:hover {
+  background: #047857;
+  color: #ffffff;
+  box-shadow: 0 4px 10px -4px rgba(16, 185, 129, 0.55);
+}
+
+.presetDivider {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--line);
+  flex-shrink: 0;
+}
+
+.orbitIcon {
+  flex-shrink: 0;
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbitIconSpin {
+  animation: orbitSpin 5s linear infinite;
+}
+
+@media (max-width: 959px) {
+  .highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
+  .hero {
+    min-height: 520px;
+  }
+
+  .heroExplore {
+    min-height: clamp(540px, 78svh, 700px);
+  }
+
   .inner {
-    gap: 10px;
-    padding-top: 32px;
-    padding-bottom: calc(var(--hero-overlap) + 32px);
+    padding-top: 20px;
+    padding-bottom: 72px;
+  }
+
+  .contentStack {
+    gap: 12px;
+  }
+
+  .glassCard {
+    gap: 11px;
+    padding: 20px 14px;
+    border-radius: var(--radius);
   }
 
   .title {
-    font-size: 26px;
+    font-size: 23px;
     line-height: 1.25;
   }
 
   .lead {
-    font-size: 15px;
+    font-size: 14px;
   }
 
-  .leadLong {
-    display: none;
+  .highlights {
+    gap: 10px;
   }
 
-  .leadShort {
-    display: inline;
+  .highlightCard {
+    min-height: 64px;
+    padding: 10px 12px;
+    gap: 2px;
+  }
+
+  .highlightMetric {
+    font-size: 17px;
+  }
+
+  .highlightLabel {
+    font-size: 11.5px;
+  }
+
+  .exploreBar {
+    top: 12px;
+    width: calc(100% - 24px);
+    gap: 8px;
+  }
+
+  .statusPill {
+    font-size: 12.5px;
+    padding: 5px 11px;
+    min-height: 36px;
+  }
+
+  .exitButton {
+    font-size: 12.5px;
+    padding: 0 13px;
+    min-height: 36px;
+  }
+
+  .presetWrap {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    translate: none;
+    max-width: none;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .presetBtn,
+  .orbitBtn {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  .mapPin {
+    font-size: 11px;
+    padding: 4px 9px 4px 6px;
+  }
+
+  .mapCanvas :global(.maplibregl-ctrl-bottom-left) {
+    top: 56px;
+    left: 10px;
+    right: auto;
+    bottom: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .searchForm {
+    flex-wrap: wrap;
+    border-radius: 16px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .searchInput {
+    height: 38px;
+    font-size: 14.5px;
+  }
+
+  .searchButton {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .tag {
+    font-size: 12.5px;
+    padding: 4px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .scrim,
+  .exploreBar,
+  .inner,
+  .searchForm,
+  .searchButton,
+  .tag,
+  .exploreTrigger,
+  .highlightCard,
+  .highlightArrow,
+  .presetBtn,
+  .orbitBtn,
+  .mapPin,
+  .exitButton {
+    transition: none;
+  }
+
+  .searchButton:hover,
+  .tag:hover,
+  .exploreTrigger:hover,
+  .highlightCard:hover,
+  .highlightCard:hover .highlightArrow {
+    transform: none;
+  }
+
+  .orbitIconSpin {
+    animation: none;
   }
 }
