@@ -5,11 +5,10 @@
   padding: 28px;
   /* The floating card over the hero: white with a soft, deep shadow. */
   background: var(--surface);
-  border: 1px solid rgba(11, 92, 173, 0.08);
+  border: 1px solid rgba(3, 105, 161, 0.08);
   border-radius: calc(var(--radius) + 6px);
   box-shadow: var(--shadow-float), var(--shadow-sm);
   min-width: 0;
-  scroll-margin-top: calc(var(--header-height) + 16px);
 }
 .heading {
   display: flex;
@@ -61,13 +60,13 @@
   border-radius: 999px;
   /* Search glyph drawn in CSS so the markup stays unchanged. */
   background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b5cad' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230369a1' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")
     no-repeat 16px center / 18px 18px;
   color: var(--ink);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .search:hover { border-color: #9fb6cf; }
-.search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(11, 92, 173, 0.14); }
+.search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.14); }
 .meta { font-size: 13px; color: var(--ink-soft); }
 .results { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -3px; }
 .list { list-style: none; margin: 0; padding: 3px; }
@@ -159,15 +158,15 @@
   scroll-snap-align: start;
   min-width: 136px;
   max-width: 180px;
-  min-height: 116px;
+  min-height: 132px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  padding: 14px 16px;
+  padding: 12px 14px;
   color: var(--ink);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
@@ -177,17 +176,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  font-size: 26px;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  font-size: 36px;
   line-height: 1;
   color: var(--chip-color);
   background: var(--primary-tint);
   background: color-mix(in srgb, var(--chip-color) 12%, #fff);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.chipIcon svg { width: 26px; height: 26px; }
+.chipIcon svg { width: 36px; height: 36px; }
+.chipIcon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chipLabel { display: block; }
 .categoryChip:first-child { margin-left: auto; }
 .categoryChip:last-child { margin-right: auto; }
@@ -200,11 +201,12 @@
 .activeChip:hover {
   color: #fff;
   border-color: transparent;
-  background: linear-gradient(145deg, var(--chip-color) 0%, color-mix(in srgb, var(--chip-color) 70%, #0f1c2e) 100%);
-  box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--chip-color) 70%, transparent);
+  background: var(--chip-color);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--chip-color) 74%, #ffffff) 0%, var(--chip-color) 100%);
+  box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--chip-color) 58%, transparent);
   transform: translateY(-3px);
 }
-.activeChip .chipIcon { color: #fff; background: rgba(255, 255, 255, 0.2); }
+.activeChip .chipIcon { color: #fff; background: rgba(255, 255, 255, 0.2); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
 .reloadMap, .inlineButton { color: var(--primary); background: var(--surface); border: 1px solid var(--field-line); border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; min-height: 44px; }
 .reloadMap:hover, .inlineButton:hover { background: var(--primary-tint); border-color: var(--primary); }
 .reloadMap { display: block; margin-top: 8px; }
@@ -222,7 +224,8 @@
   color: #fff;
   border-radius: 50%;
 }
-.poiBadge { width: 32px; height: 32px; }
+.poiBadge { width: 32px; height: 32px; overflow: hidden; }
+.poiBadge img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* POI card: the <li> is the card (image | info). The name button's ::after
    (see .nbSelect) covers the card; the directions button sits above it. */
 .poiItem { --poi-media-width: 140px; }
@@ -253,12 +256,14 @@
   line-height: 1.25;
   color: #fff;
   background: var(--poi-color, var(--primary));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--poi-color, var(--primary)) 78%, #ffffff) 0%, var(--poi-color, var(--primary)) 100%);
   border-radius: var(--radius-sm);
   text-decoration: none;
-  box-shadow: 0 1px 2px rgba(23, 33, 43, 0.2);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--poi-color, var(--primary)) 60%, transparent);
+  transition: filter 0.18s ease, transform 0.18s var(--ease);
 }
 .mapsButton:hover, .mapsButton:visited, .mapsButton:active { color: #fff; text-decoration: none; }
-.mapsButton:hover { filter: brightness(0.9); }
+.mapsButton:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .mapsButton:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .poiCardButton { margin-top: 4px; }
 .mapsButtonLarge { min-height: 44px; padding: 10px 18px; font-size: 15px; }
@@ -280,8 +285,13 @@
   height: 100%;
   object-fit: cover;
 }
-.poiMediaFallback { background: var(--poi-color); color: #fff; }
+.poiMediaFallback {
+  background: var(--poi-color);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--poi-color) 76%, #ffffff) 0%, var(--poi-color) 100%);
+  color: #fff;
+}
 .poiMediaFallback svg { width: 40px; height: 40px; }
+.poiMediaFallback img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poiInfo { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; padding: 12px 14px; }
 .poiCard .poiName strong { font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
 .poiCard .poiAddress { font-size: 14px; line-height: 1.4; color: var(--ink-mid); }
@@ -361,8 +371,8 @@
 
 /* Phones: still larger than before, but leave room to see that the strip scrolls. */
 @media (max-width: 760px) {
-  .categoryChip { min-width: 116px; max-width: 150px; min-height: 96px; padding: 12px 12px; font-size: 16px; }
-  .chipIcon { height: 32px; font-size: 28px; }
+  .categoryChip { min-width: 116px; max-width: 150px; min-height: 112px; padding: 10px; gap: 6px; font-size: 14px; }
+  .chipIcon { width: 56px; height: 56px; border-radius: 14px; font-size: 30px; }
   .chipIcon svg { width: 30px; height: 30px; }
 }
 
@@ -385,11 +395,13 @@
   flex: 0 0 220px;
   width: 220px;
   height: 160px;
+  overflow: hidden;
   object-fit: cover;
   border-radius: var(--radius-sm);
   background: var(--placeholder);
 }
 .poiDetailImage svg { width: 48px; height: 48px; }
+.poiDetailImage img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 760px) {
   .poiDetail { flex-direction: column; }
   .poiDetailImage { flex-basis: auto; width: 100%; height: 180px; }
@@ -445,7 +457,7 @@
 .nbInfoButton, .mapsButton { border-radius: 999px; }
 .nbInfoButton {
   background: var(--grad-primary);
-  box-shadow: 0 6px 14px -6px rgba(11, 92, 173, 0.6);
+  box-shadow: 0 6px 14px -6px rgba(3, 105, 161, 0.6);
 }
 .nbInfoButton:hover { background: var(--grad-primary-hover); }
 .resultsHeading { color: var(--primary); letter-spacing: 0.06em; font-size: 12px; }

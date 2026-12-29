@@ -1,4 +1,4 @@
-/* Dau trang con: dai "bau troi" gradient bo goc (cung tinh than banner trang chu). */
+/* Dau trang con: nen xanh duong dam phang dong bo cung Header va nut bam. */
 .wrap {
   position: relative;
   display: flex;
@@ -10,16 +10,6 @@
   color: #fff;
   overflow: hidden;
   box-shadow: var(--shadow-float);
-}
-
-.wrap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(420px 240px at 90% 10%, rgba(255, 255, 255, 0.16), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1.5px) 0 0 / 22px 22px;
-  pointer-events: none;
 }
 
 .wrap > * {
@@ -73,7 +63,7 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   color: #fff;
-  text-shadow: 0 2px 18px rgba(8, 40, 90, 0.25);
+  text-shadow: 0 2px 18px rgba(12, 74, 110, 0.28);
 }
 
 .desc {

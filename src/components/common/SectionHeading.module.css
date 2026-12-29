@@ -46,7 +46,8 @@
 }
 
 .action a:hover {
-  background: #d6e8fa;
+  color: var(--primary-deep);
+  background: #bae6fd;
 }
 
 @media (max-width: 760px) {

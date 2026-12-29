@@ -56,5 +56,5 @@
 /* Redesign */
 .sectionTitle { font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
 .unit { border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
-.position { background: #f7fafd; border-color: var(--line); border-radius: 12px; }
+.position { background: #f8fafc; border-color: var(--line); border-radius: 12px; }
 .avatar { box-shadow: 0 0 0 3px #fff, 0 0 0 4px color-mix(in srgb, var(--unit-color) 35%, #fff); }

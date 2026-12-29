@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 
 // react-router khong tu cuon toi #neo khi dieu huong client-side (vd tu
 // /to-dan-pho bam "Tin tức" -> /#tin-tuc). Muc dich co the chua render ngay (dang
@@ -49,6 +50,7 @@ export function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <MobileBottomNav />
     </>
   );
 }

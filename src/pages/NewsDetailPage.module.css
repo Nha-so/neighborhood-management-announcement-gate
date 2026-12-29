@@ -232,12 +232,12 @@
   letter-spacing: -0.025em;
 }
 .cover { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-.content { font-size: 17px; line-height: 1.8; color: #1e2b3c; }
+.content { font-size: 17px; line-height: 1.8; color: var(--ink); }
 .content h2, .content h3 { letter-spacing: -0.015em; }
 .content blockquote {
   padding: 12px 18px;
   border-left: 4px solid var(--primary);
-  background: #f4f9fe;
+  background: #f1f5f9;
   border-radius: 0 12px 12px 0;
 }
 .content img, .gallery img { border-radius: var(--radius-sm); }
@@ -247,7 +247,7 @@
   border-radius: 999px;
   padding: 0 22px;
   background: var(--grad-primary);
-  box-shadow: 0 8px 18px -8px rgba(11, 92, 173, 0.6);
+  box-shadow: 0 8px 18px -8px rgba(3, 105, 161, 0.55);
 }
 .sourceLink:hover { opacity: 1; background: var(--grad-primary-hover); color: #fff; }
 .back {
@@ -256,7 +256,7 @@
   color: var(--primary);
   background: var(--primary-tint);
 }
-.back:hover { background: #d6e8fa; }
+.back:hover { background: #bae6fd; }
 .missing { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 @media (max-width: 760px) {
   .article { padding: 20px 16px; gap: 16px; }
