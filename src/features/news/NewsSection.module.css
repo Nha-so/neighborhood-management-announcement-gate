@@ -145,6 +145,7 @@
 
 .card {
   position: relative;
+  isolation: isolate;
   min-width: 0;
   background: var(--surface);
   border: 1px solid #e0f2fe;
@@ -172,6 +173,7 @@
 
 .featuredMedia {
   grid-area: 1 / 1;
+  z-index: -2;
   width: 100%;
   height: 280px;
   overflow: hidden;
@@ -215,6 +217,7 @@
 
 .featuredScrim {
   grid-area: 1 / 1;
+  z-index: -1;
   align-self: stretch;
   background: linear-gradient(
     to top,
@@ -405,6 +408,74 @@
   cursor: pointer;
 }
 
+.noticeFeaturedBtn {
+  padding: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.noticeFeaturedBtn:focus-visible,
+.sideNoticeBtn:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.noticeExtraWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.noticeExtraGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.noticeToggleBtn {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid #bae6fd;
+  background: var(--surface);
+  color: var(--primary-deep);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.noticeToggleBtn:hover {
+  background: #f0f9ff;
+  border-color: #38bdf8;
+}
+
+.noticeDialogContent {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-mid);
+  white-space: pre-line;
+}
+
+.noticeDialogMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .sideNoticeIcon {
   flex: 0 0 64px;
   width: 64px;
@@ -414,6 +485,26 @@
   place-items: center;
   background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
   color: var(--primary-deep);
+}
+
+.sideNoticeIcon[data-cat="pccc"] {
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  color: #b91c1c;
+}
+
+.sideNoticeIcon[data-cat="ve_sinh_moi_truong"] {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  color: #047857;
+}
+
+.sideNoticeIcon[data-cat="hop_dan"] {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  color: #b45309;
+}
+
+.sideNoticeIcon[data-cat="an_ninh_trat_tu"] {
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+  color: #6d28d9;
 }
 
 .compactMedia {
@@ -893,7 +984,8 @@
 }
 
 @media (max-width: 899px) {
-  .noticeGrid {
+  .noticeGrid,
+  .noticeExtraGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }

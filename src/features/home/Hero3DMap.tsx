@@ -130,13 +130,15 @@ export default function Hero3DMap({
       mapRef.current = current;
       current.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
 
-      // Collapse MapLibre's compact attribution pill on load so it stays clear of the preset bar; clicking (i) opens it.
+      // Collapse MapLibre's compact attribution pill after style/source loads so it shows only the (i) icon until clicked.
       const collapseAttribution = () => {
         const attrib = el.querySelector(".maplibregl-ctrl-attrib");
         attrib?.classList.remove("maplibregl-compact-show");
         attrib?.removeAttribute("open");
       };
       collapseAttribution();
+      current.once("load", collapseAttribution);
+      current.once("idle", collapseAttribution);
 
       const canvas = current.getCanvas();
       canvas.addEventListener("webglcontextlost", handleContextLost);

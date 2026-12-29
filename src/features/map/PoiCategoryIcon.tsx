@@ -5,6 +5,7 @@ import clinicPhoto from "@/assets/poi-icons/clinic.jpg";
 import gasPhoto from "@/assets/poi-icons/gas.jpg";
 import marketPhoto from "@/assets/poi-icons/market.jpg";
 import neighborhoodPhoto from "@/assets/poi-icons/neighborhood.jpg";
+import pharmacyPhoto from "@/assets/poi-icons/pharmacy.jpg";
 import schoolPhoto from "@/assets/poi-icons/school.jpg";
 import { getPoiAppearance } from "./poiAppearance";
 import {
@@ -23,6 +24,7 @@ const CATEGORY_PHOTOS: Partial<Record<PoiIconKey, string>> = {
   bus: busPhoto,
   atm: atmPhoto,
   neighborhood: neighborhoodPhoto,
+  pharmacy: pharmacyPhoto,
 };
 
 function paintProps(node: PoiSvgNode) {

@@ -117,6 +117,20 @@ input {
   outline-offset: 2px;
 }
 
+/* Thu gon thanh ghi nguon ban do MapLibre thanh nut (i) nho gon, bam moi mo. */
+.maplibregl-ctrl-attrib.maplibregl-compact:not([open]):not(.maplibregl-compact-show) {
+  min-height: 24px;
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.78);
+  opacity: 0.78;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact:not([open]):not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner {
+  display: none;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact:hover {
+  opacity: 1;
+}
+
 /* Shared gutters must not reset section spacing or narrower article widths.
    Noi dung gioi han o --container (+ le) de man hinh rong khong bi dan qua. */
 :where(.wrap) {

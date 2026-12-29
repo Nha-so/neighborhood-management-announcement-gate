@@ -61,9 +61,20 @@ export default function NeighborhoodBoundaryMap({ neighborhoods, selectedId, onS
         // cooperative gestures so a one-finger swipe still scrolls the page
         // and two fingers move/zoom the map.
         cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+        attributionControl: false,
       });
       const current = map;
       mapRef.current = current;
+      current.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+      const collapseAttribution = () => {
+        const attrib = container.current?.querySelector(".maplibregl-ctrl-attrib");
+        attrib?.classList.remove("maplibregl-compact-show");
+        attrib?.removeAttribute("open");
+      };
+      collapseAttribution();
+      current.once("style.load", collapseAttribution);
+      current.once("load", collapseAttribution);
+      current.once("idle", collapseAttribution);
       let usingFallback = false;
       const switchBasemap = () => {
         if (usingFallback) { setTileError(true); return; }

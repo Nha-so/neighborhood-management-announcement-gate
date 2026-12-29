@@ -187,7 +187,9 @@ export function Header() {
   const signInOptions = [
     { label: "Đăng nhập cư dân", icon: "user" as const, href: residentAppHref("/login") },
     { label: "Đăng nhập ủy quyền", icon: "shield" as const, href: authorizedLoginHref() },
-  ];
+  ].filter((option): option is { label: string; icon: "user" | "shield"; href: string } =>
+    Boolean(option.href),
+  );
 
   return (
     <header className={styles.header}>
@@ -235,73 +237,54 @@ export function Header() {
               </div>
             )}
 
-            <div className={styles.authActions} role="group" aria-label="Đăng nhập tài khoản">
-              {signInOptions.map(option =>
-                option.href ? (
-                  <a key={option.label} className={styles.loginButton} href={option.href}>
-                    <Icon name={option.icon} size={17} />
-                    {option.label}
-                  </a>
-                ) : (
+            {signInOptions.length > 0 && (
+              <>
+                <div className={styles.authActions} role="group" aria-label="Đăng nhập tài khoản">
+                  {signInOptions.map(option => (
+                    <a key={option.label} className={styles.loginButton} href={option.href}>
+                      <Icon name={option.icon} size={17} />
+                      {option.label}
+                    </a>
+                  ))}
+                </div>
+
+                {/* Man hinh hep: gop cac nut dang nhap kha dung vao mot menu tha xuong. */}
+                <div ref={authMenuRef} className={styles.authMenu}>
                   <button
-                    key={option.label}
+                    ref={authToggleRef}
                     type="button"
                     className={styles.loginButton}
-                    disabled
-                    title="Đăng nhập hiện chưa khả dụng"
+                    aria-expanded={authOpen}
+                    aria-controls="menu-dang-nhap"
+                    onClick={() => setAuthOpen(prev => !prev)}
                   >
-                    <Icon name={option.icon} size={17} />
-                    {option.label}
+                    <Icon name="user" size={17} />
+                    <span className={styles.authLabel}>Đăng nhập</span>
+                    <Icon
+                      name="chevron"
+                      size={14}
+                      className={cn(styles.authChevron, authOpen && styles.authChevronOpen)}
+                    />
                   </button>
-                ),
-              )}
-            </div>
-
-            {/* Man hinh hep: gop hai nut dang nhap vao mot menu tha xuong. */}
-            <div ref={authMenuRef} className={styles.authMenu}>
-              <button
-                ref={authToggleRef}
-                type="button"
-                className={styles.loginButton}
-                aria-expanded={authOpen}
-                aria-controls="menu-dang-nhap"
-                onClick={() => setAuthOpen(prev => !prev)}
-              >
-                <Icon name="user" size={17} />
-                <span className={styles.authLabel}>Đăng nhập</span>
-                <Icon
-                  name="chevron"
-                  size={14}
-                  className={cn(styles.authChevron, authOpen && styles.authChevronOpen)}
-                />
-              </button>
-              {authOpen && (
-                <ul
-                  id="menu-dang-nhap"
-                  className={styles.authDropdown}
-                  aria-label="Đăng nhập tài khoản"
-                >
-                  {signInOptions.map(option => (
-                    <li key={option.label}>
-                      {option.href ? (
-                        <a className={styles.authItem} href={option.href}>
-                          <Icon name={option.icon} size={17} />
-                          {option.label}
-                        </a>
-                      ) : (
-                        <span
-                          className={cn(styles.authItem, styles.authItemDisabled)}
-                          title="Đăng nhập hiện chưa khả dụng"
-                        >
-                          <Icon name={option.icon} size={17} />
-                          {option.label}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                  {authOpen && (
+                    <ul
+                      id="menu-dang-nhap"
+                      className={styles.authDropdown}
+                      aria-label="Đăng nhập tài khoản"
+                    >
+                      {signInOptions.map(option => (
+                        <li key={option.label}>
+                          <a className={styles.authItem} href={option.href}>
+                            <Icon name={option.icon} size={17} />
+                            {option.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </>
+            )}
 
             <button
               ref={toggleRef}

@@ -7,8 +7,13 @@ import { useAnnouncements } from "@/features/announcements/useAnnouncements";
 import { totalNeighborhoodsAreaM2 } from "@/features/map/neighborhoodGeometry";
 import { useNeighborhoodStats } from "@/features/neighborhoods/useNeighborhoodOverview";
 import { useNeighborhoods } from "@/features/neighborhoods/useNeighborhoods";
+import { usePublicSettings } from "@/hooks/usePublicSettings";
 import { useSiteIdentity } from "@/hooks/useSiteIdentity";
-import { getAnnouncementBadgeVariant, type Announcement } from "@/types/announcement";
+import {
+  getAnnouncementBadgeVariant,
+  LOAI_THONG_BAO_LABEL,
+  type Announcement,
+} from "@/types/announcement";
 import type { NewsItem } from "@/types/news";
 import {
   LOAI_TIN_TUC,
@@ -165,10 +170,21 @@ const INT_FORMATTER = new Intl.NumberFormat("vi-VN");
 
 function CivicQuickStrip() {
   const { ward, city, identity } = useSiteIdentity();
+  const settingsQuery = usePublicSettings();
   const statsQuery = useNeighborhoodStats();
   const neighborhoodsQuery = useNeighborhoods();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [modalOpen, setModalOpen] = useState(false);
+
+  const footer = settingsQuery.data?.announcement_gate_footer;
+  const officeAddress = identity?.address?.trim() || footer?.address?.trim();
+  const officeHoursLines = useMemo(() => {
+    const raw = footer?.officeHours?.trim() || identity?.officeHours?.trim() || "";
+    return raw
+      .split(/\r?\n|;/)
+      .map(line => line.trim())
+      .filter(Boolean);
+  }, [footer?.officeHours, identity?.officeHours]);
 
   const areaM2 = useMemo(() => {
     const apiArea = statsQuery.data?.totals?.area;
@@ -204,8 +220,6 @@ function CivicQuickStrip() {
     }
   }, [modalOpen]);
 
-  const officeAddress = identity?.address?.trim();
-
   return (
     <>
       <div className={styles.civicStrip}>
@@ -237,8 +251,19 @@ function CivicQuickStrip() {
               <span>Lịch tiếp công dân</span>
               <ExternalArrowIcon />
             </h3>
-            <p className={styles.civicDesc}>Thứ Năm hàng tuần (08:00 – 17:00)</p>
-            <p className={styles.civicMeta}>Một cửa: Thứ 2 – Sáng Thứ 7</p>
+            {officeHoursLines.length > 0 ? (
+              <>
+                <p className={styles.civicDesc}>{officeHoursLines[0]}</p>
+                {officeHoursLines[1] && (
+                  <p className={styles.civicMeta}>{officeHoursLines.slice(1).join(" • ")}</p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className={styles.civicDesc}>Đang cập nhật giờ làm việc</p>
+                <p className={styles.civicMeta}>Xem thông tin liên hệ ở chân trang</p>
+              </>
+            )}
           </div>
         </button>
 
@@ -283,15 +308,25 @@ function CivicQuickStrip() {
               ×
             </button>
           </div>
-          <p className={styles.scheduleText}>
-            <strong>UBND {ward}</strong> tiếp công dân định kỳ vào{" "}
-            <strong>Thứ Năm hàng tuần</strong> (Sáng: 08:00 – 11:30 | Chiều: 13:30 – 17:00)
-            {officeAddress ? ` tại trụ sở ${officeAddress}.` : "."}
-          </p>
-          <p className={styles.scheduleText}>
-            Bộ phận Một cửa giải quyết thủ tục hành chính làm việc từ Thứ Hai đến hết sáng
-            Thứ Bảy hàng tuần.
-          </p>
+          {officeHoursLines.length > 0 ? (
+            <>
+              <p className={styles.scheduleText}>
+                <strong>UBND {ward}</strong> tiếp công dân theo giờ làm việc
+                {officeAddress ? ` tại trụ sở ${officeAddress}:` : ":"}
+              </p>
+              {officeHoursLines.map(line => (
+                <p key={line} className={styles.scheduleText}>
+                  {line}
+                </p>
+              ))}
+            </>
+          ) : (
+            <p className={styles.scheduleText}>
+              Hiện hệ thống chưa cập nhật lịch tiếp công dân chi tiết
+              {officeAddress ? ` cho trụ sở ${officeAddress}` : ""}. Vui lòng liên hệ trực tiếp
+              trụ sở UBND {ward} hoặc số điện thoại ở chân trang.
+            </p>
+          )}
           <div className={styles.scheduleFooter}>
             <button
               type="button"
@@ -492,6 +527,7 @@ function SideAnnouncementCard({
 }) {
   const variant = getAnnouncementBadgeVariant(item);
   const dateText = formatDate(item.publishedAt ?? item.createdAt);
+  const catLabel = LOAI_THONG_BAO_LABEL[item.category] ?? "Thông báo";
 
   return (
     <button
@@ -499,13 +535,13 @@ function SideAnnouncementCard({
       className={cn(styles.card, styles.compact, styles.sideNoticeBtn)}
       onClick={onOpenTab}
     >
-      <span className={styles.sideNoticeIcon} aria-hidden="true">
+      <span className={styles.sideNoticeIcon} data-cat={item.category} aria-hidden="true">
         <MegaphoneIcon />
       </span>
 
       <span className={styles.compactBody}>
         <span className={styles.metaRow}>
-          <span className={styles.catBadge}>Thông báo</span>
+          <span className={styles.catBadge}>{catLabel}</span>
           {variant !== "thuong" && <Badge variant={variant} />}
           <span className={styles.date}>{dateText}</span>
         </span>
@@ -516,11 +552,11 @@ function SideAnnouncementCard({
   );
 }
 
-function MegaphoneIcon() {
+function MegaphoneIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -631,6 +667,20 @@ function AnnouncementsTabContent({
   isError,
   isFetching,
 }: AnnouncementsTabProps) {
+  const [selected, setSelected] = useState<Announcement | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (selected && !dialog.open) {
+      dialog.showModal();
+    } else if (!selected && dialog.open) {
+      dialog.close();
+    }
+  }, [selected]);
+
   if (isLoading) return <LoadingSpinner />;
   if (isError && !hasData) {
     return <ErrorState message="Không thể tải thông báo. Vui lòng thử lại sau." />;
@@ -639,57 +689,168 @@ function AnnouncementsTabContent({
     return <EmptyState message="Chưa có thông báo nào được đăng." />;
   }
 
-  return (
-    <ul
-      className={cn(styles.noticeGrid, isFetching && styles.stale)}
-      aria-label="Danh sách thông báo"
-      aria-busy={isFetching}
-    >
-      {items.map(item => {
-        const variant = getAnnouncementBadgeVariant(item);
-        return (
-          <li key={item._id} className={styles.noticeItem}>
-            <details className={styles.noticeCard}>
-              <summary className={styles.noticeSummary}>
-                <span className={styles.noticeMain}>
-                  <span className={styles.metaRow}>
-                    <span className={styles.date}>
-                      {formatDate(item.publishedAt ?? item.createdAt)}
-                    </span>
-                    {variant !== "thuong" && <Badge variant={variant} />}
-                  </span>
-                  <span className={styles.noticeTitle}>{item.title}</span>
-                </span>
-                <span className={styles.noticeChevronWrap} aria-hidden="true">
-                  <ChevronDownIcon className={styles.noticeChevron} />
-                </span>
-              </summary>
-              <p className={styles.noticeContent}>{item.content}</p>
-            </details>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+  const [featured, ...rest] = items;
+  const sideItems = rest.slice(0, 4);
+  const extraItems = rest.slice(4);
+  const hasSide = sideItems.length > 0;
+  const featuredDate = featured ? formatDate(featured.publishedAt ?? featured.createdAt) : "";
+  const featuredCatLabel = featured
+    ? LOAI_THONG_BAO_LABEL[featured.category] ?? "Thông báo"
+    : "";
+  const featuredVariant = featured ? getAnnouncementBadgeVariant(featured) : "thuong";
 
-function ChevronDownIcon({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
+    <>
+      {featured && (
+        <div
+          className={cn(
+            styles.magazine,
+            !hasSide && styles.magazineSolo,
+            isFetching && styles.stale,
+          )}
+          aria-busy={isFetching}
+        >
+          <button
+            type="button"
+            className={cn(styles.card, styles.featured, styles.noticeFeaturedBtn)}
+            onClick={() => setSelected(featured)}
+          >
+            <div className={styles.featuredHero}>
+              <div className={styles.featuredMedia}>
+                <div className={styles.featuredFallback} aria-hidden="true">
+                  <span className={styles.featuredFallbackCircle}>
+                    <MegaphoneIcon size={36} />
+                  </span>
+                </div>
+              </div>
+
+              <div className={styles.featuredScrim} aria-hidden="true" />
+
+              <div className={styles.overlayTop} aria-hidden="true">
+                <span className={styles.overlayCatPill}>{featuredCatLabel}</span>
+                {featuredVariant !== "thuong" && (
+                  <span className={styles.featuredBadge}>Nổi bật</span>
+                )}
+              </div>
+
+              <div className={styles.overlayBottom}>
+                <div className={styles.overlayMeta}>
+                  <span className={styles.metaItem}>
+                    <CalendarIcon className={styles.calendarIcon} />
+                    <span>{featuredDate}</span>
+                  </span>
+                  <span className={styles.metaSep} aria-hidden="true">
+                    •
+                  </span>
+                  <span className={styles.metaItem}>
+                    <ClockIcon className={styles.clockIcon} />
+                    <span>{estimateReadMinutes(featured.content)} phút đọc</span>
+                  </span>
+                </div>
+                <h3 className={styles.featuredTitle}>{featured.title}</h3>
+              </div>
+            </div>
+
+            <div className={styles.featuredBody}>
+              {featured.content && (
+                <p className={styles.featuredExcerpt}>{featured.content}</p>
+              )}
+              <div className={styles.featuredFooter} aria-hidden="true">
+                <span className={styles.ctaText}>Đọc toàn văn thông báo</span>
+                <span className={styles.ctaCircle}>
+                  <ArrowRightIcon />
+                </span>
+              </div>
+            </div>
+          </button>
+
+          {hasSide && (
+            <ul className={styles.compactList} aria-label="Thông báo gần đây">
+              {sideItems.map(item => (
+                <li key={item._id}>
+                  <SideAnnouncementCard item={item} onOpenTab={() => setSelected(item)} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {extraItems.length > 0 && (
+        <div className={styles.noticeExtraWrap}>
+          {showAll && (
+            <ul className={styles.noticeExtraGrid} aria-label="Thông báo cũ hơn">
+              {extraItems.map(item => (
+                <li key={item._id}>
+                  <SideAnnouncementCard item={item} onOpenTab={() => setSelected(item)} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            type="button"
+            className={styles.noticeToggleBtn}
+            aria-expanded={showAll}
+            onClick={() => setShowAll(prev => !prev)}
+          >
+            <span>
+              {showAll
+                ? "Thu gọn thông báo"
+                : `Xem thêm ${extraItems.length} thông báo`}
+            </span>
+          </button>
+        </div>
+      )}
+
+      <dialog
+        ref={dialogRef}
+        className={styles.scheduleDialog}
+        aria-labelledby="thong-bao-modal-title"
+        onClose={() => setSelected(null)}
+        onClick={e => {
+          if (e.target === e.currentTarget) setSelected(null);
+        }}
+      >
+        {selected && (
+          <div className={styles.schedulePanel}>
+            <div className={styles.scheduleHeader}>
+              <h3 id="thong-bao-modal-title" className={styles.scheduleTitle}>
+                {selected.title}
+              </h3>
+              <button
+                type="button"
+                className={styles.scheduleClose}
+                aria-label="Đóng"
+                onClick={() => setSelected(null)}
+              >
+                ×
+              </button>
+            </div>
+            <div className={styles.noticeDialogMeta}>
+              <span className={styles.catBadge}>
+                {LOAI_THONG_BAO_LABEL[selected.category] ?? "Thông báo"}
+              </span>
+              {getAnnouncementBadgeVariant(selected) !== "thuong" && (
+                <Badge variant="sukien" />
+              )}
+              <span className={styles.date}>
+                {formatDate(selected.publishedAt ?? selected.createdAt)}
+              </span>
+            </div>
+            <p className={styles.noticeDialogContent}>{selected.content}</p>
+            <div className={styles.scheduleFooter}>
+              <button
+                type="button"
+                className={styles.scheduleDoneBtn}
+                onClick={() => setSelected(null)}
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </>
   );
 }
 

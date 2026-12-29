@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, LoadingSpinner } from "@/components/common/StatusStates";
 import { useNeighborhoodStats } from "@/features/neighborhoods/useNeighborhoodOverview";
+import { DISCOVER_PLACES } from "@/features/discover/discoverPlaces";
 import { useNeighborhoods } from "@/features/neighborhoods/useNeighborhoods";
 import { useSiteIdentity } from "@/hooks/useSiteIdentity";
 import type { PublicNeighborhood, PublicNeighborhoodStats } from "@/types/neighborhood";
@@ -21,7 +22,22 @@ const NeighborhoodBoundaryMap = lazy(() => import("./NeighborhoodBoundaryMap"));
 const EMPTY_NEIGHBORHOODS: NonNullable<ReturnType<typeof useNeighborhoods>["data"]>["items"] = [];
 const EMPTY_POIS: PublicPoi[] = [];
 function normalize(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[–—\-.,/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function matchesQuery(haystackRaw: string, needle: string) {
+  const haystack = normalize(haystackRaw);
+  if (haystack.includes(needle)) return true;
+  const tokens = needle.split(" ").filter(Boolean);
+  return tokens.length > 1 && tokens.every(token => haystack.includes(token));
 }
 
 function PoiThumbnail({ point }: { point: PublicPoi }) {
@@ -102,6 +118,7 @@ export function WardMapSection({ className, externalSearch, focusTarget }: WardM
   const sectionRef = useRef<HTMLElement>(null);
   const lastSearchRequestId = useRef<number | null>(null);
   const lastFocusRequestId = useRef<number | null>(null);
+  const pendingPoiNeedleRef = useRef<string | null>(null);
   const typeQuery = usePublicPois([]);
   const showPois = selectedTypes.length > 0;
   const searchText = normalize(query.trim());
@@ -152,13 +169,85 @@ export function WardMapSection({ className, externalSearch, focusTarget }: WardM
   useEffect(() => {
     if (!externalSearch || lastSearchRequestId.current === externalSearch.requestId) return;
     lastSearchRequestId.current = externalSearch.requestId;
+    const rawQuery = externalSearch.query.trim();
+    const needle = normalize(rawQuery);
     setSelectedTypes([]);
-    setQuery(externalSearch.query);
     setSelectedId(null);
     setSelectedPoiId(null);
     setActiveFocusTarget(null);
     scrollToMap();
-  }, [externalSearch, scrollToMap]);
+
+    if (!needle) {
+      pendingPoiNeedleRef.current = null;
+      setQuery("");
+      return;
+    }
+
+    // 1. Uu tien khop To dan pho that.
+    const nbMatch = neighborhoods.find(item =>
+      matchesQuery(
+        [item.name, item.code, item.address, item.wardName, ...item.streets, ...item.alleyDescriptions]
+          .filter(Boolean)
+          .join(" "),
+        needle,
+      ),
+    );
+    if (nbMatch) {
+      pendingPoiNeedleRef.current = null;
+      setQuery(rawQuery);
+      setSelectedId(nbMatch._id);
+      return;
+    }
+
+    // 2. Tiep theo khop POI that da co trong cache / state.
+    const cachedAllPois = allSelection
+      ? queryClient.getQueryData<{ items: PublicPoi[] }>(["public-pois", allSelection])
+      : undefined;
+    const candidatePois = cachedAllPois?.items ?? poiQuery.data?.items ?? EMPTY_POIS;
+    const poiMatch = candidatePois.find(point =>
+      matchesQuery(`${point.name} ${point.address} ${categoryLabel(point.category)}`, needle),
+    );
+    if (poiMatch) {
+      pendingPoiNeedleRef.current = null;
+      setSelectedTypes([poiMatch.category]);
+      setQuery("");
+      setSelectedPoiId(poiMatch.id);
+      return;
+    }
+
+    // 3. Cuoi cung khop 6 dia diem noi bat (Hero search tags & Discover).
+    const discoverMatch = DISCOVER_PLACES.find(place =>
+      matchesQuery(`${place.title} ${place.subtitle} ${place.badge} ${place.shortDesc}`, needle),
+    );
+    if (discoverMatch) {
+      pendingPoiNeedleRef.current = null;
+      setQuery("");
+      setActiveFocusTarget({
+        lat: discoverMatch.lat,
+        lng: discoverMatch.lng,
+        title: discoverMatch.title,
+        subtitle: discoverMatch.subtitle,
+        requestId: externalSearch.requestId,
+      });
+      return;
+    }
+
+    // Neu chua co cache POI, cho poiQuery tai xong se tu dong focus vao ket qua dau tien.
+    pendingPoiNeedleRef.current = needle;
+    setQuery(rawQuery);
+  }, [externalSearch, neighborhoods, allSelection, queryClient, poiQuery.data, categoryLabel, scrollToMap]);
+  useEffect(() => {
+    const needle = pendingPoiNeedleRef.current;
+    if (!needle || !searchAllPois || !poiQuery.data?.items?.length) return;
+    const poiMatch = poiQuery.data.items.find(point =>
+      matchesQuery(`${point.name} ${point.address} ${categoryLabel(point.category)}`, needle),
+    );
+    if (!poiMatch) return;
+    pendingPoiNeedleRef.current = null;
+    setSelectedTypes([poiMatch.category]);
+    setQuery("");
+    setSelectedPoiId(poiMatch.id);
+  }, [searchAllPois, poiQuery.data, categoryLabel]);
   useEffect(() => {
     if (!focusTarget || lastFocusRequestId.current === focusTarget.requestId) return;
     lastFocusRequestId.current = focusTarget.requestId;
