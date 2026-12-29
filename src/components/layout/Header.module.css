@@ -58,28 +58,6 @@
   flex-shrink: 0;
 }
 
-.seal {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #e23a4f 0%, var(--accent) 60%, #9e0c24 100%);
-  color: #fff;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.25), 0 4px 12px rgba(200, 16, 46, 0.22);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 0 2px;
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: 6.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  letter-spacing: -0.01em;
-}
-
 .brandText {
   display: flex;
   flex-direction: column;
@@ -376,14 +354,9 @@
     gap: 10px;
   }
 
-  .logo,
-  .seal {
+  .logo {
     width: 42px;
     height: 42px;
-  }
-
-  .seal {
-    font-size: 5.5px;
   }
 
   .eyebrow {
@@ -489,8 +462,7 @@
 }
 
 @media (max-width: 390px) {
-  .logo,
-  .seal {
+  .logo {
     display: none;
   }
 

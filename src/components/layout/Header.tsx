@@ -17,21 +17,6 @@ const AREA_FORMATTER = new Intl.NumberFormat("vi-VN", {
 });
 const INT_FORMATTER = new Intl.NumberFormat("vi-VN");
 
-function Seal({ ward }: { ward: string }) {
-  const [first, ...rest] = ward.toUpperCase().split(/\s+/);
-  return (
-    <span className={styles.seal} aria-hidden="true">
-      {first}
-      {rest.length > 0 && (
-        <>
-          <br />
-          {rest.join(" ")}
-        </>
-      )}
-    </span>
-  );
-}
-
 function formatBrandTitle(ward: string): string {
   const core = ward
     .trim()
@@ -104,7 +89,6 @@ function isLinkActive(link: NavLinkItem, pathname: string, hash: string): boolea
 export function Header() {
   const [open, setOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const authMenuRef = useRef<HTMLDivElement>(null);
   const authToggleRef = useRef<HTMLButtonElement>(null);
@@ -156,10 +140,6 @@ export function Header() {
   }, [authOpen]);
 
   useEffect(() => {
-    setLogoFailed(false);
-  }, [logoUrl]);
-
-  useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -171,7 +151,6 @@ export function Header() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const showLogo = Boolean(logoUrl && !logoFailed);
   const brandTitle = formatBrandTitle(ward);
 
   const handleHomeClick = () => {
@@ -197,16 +176,7 @@ export function Header() {
       <div className={styles.brandBar}>
         <div className={cn("wrap", styles.topRow)}>
           <Link to="/" className={styles.brand} onClick={handleHomeClick}>
-            {showLogo ? (
-              <img
-                className={styles.logo}
-                src={logoUrl}
-                alt=""
-                onError={() => setLogoFailed(true)}
-              />
-            ) : (
-              <Seal ward={ward} />
-            )}
+            <img className={styles.logo} src={logoUrl} alt="" />
             <span className={styles.brandText}>
               <span className={styles.eyebrow}>
                 <span className={styles.eyebrowLong}>Ủy ban nhân dân</span>

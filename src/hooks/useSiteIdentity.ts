@@ -6,6 +6,8 @@ import type { PublicSettings } from "@/types/settings";
 // don vi van hanh trang nay (truoc day duoc viet cung trong Header/Footer).
 const DEFAULT_WARD = "Phường Dương Nội";
 const DEFAULT_CITY = "Thành phố Hà Nội";
+// Logo tinh dung chung voi favicon thanh tab; doi ?v=2 -> ?v=3 khi thay anh moi.
+const LOGO_URL = "/favicon.png?v=2";
 
 export function useSiteIdentity() {
   const { data } = usePublicSettings();
@@ -20,7 +22,7 @@ export function useSiteIdentity() {
     unitName: identity?.name?.trim() || `UBND ${ward}`,
     // "Phường Dương Nội" -> "phường Dương Nội" de ghep vao giua cau.
     wardInSentence: ward.replace(/^(Phường|Xã|Thị trấn)(?=\s)/u, m => m.toLowerCase()),
-    logoUrl: resolveAssetUrl(data?.announcement_gate_logo_url),
+    logoUrl: LOGO_URL,
     banners: resolveBanners(data),
   };
 }
