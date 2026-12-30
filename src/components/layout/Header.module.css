@@ -175,7 +175,8 @@
   background: var(--primary-tint);
 }
 
-/* Nut chinh (dang nhap cu dan / nut "Dang nhap" gop): nen xanh Civic Sky-Blue. */
+/* Nut chinh (dang nhap cu dan / nut "Dang nhap" don / gop): nen xanh Civic Sky-Blue. */
+.loginButtonPrimary,
 .authActions > .loginButton:first-child,
 .authMenu > .loginButton {
   background: var(--grad-primary);
@@ -184,11 +185,17 @@
   box-shadow: 0 6px 16px -6px rgba(3, 105, 161, 0.45);
 }
 
+.loginButtonPrimary:hover,
 .authActions > .loginButton:first-child:hover,
 .authMenu > .loginButton:hover {
   background: var(--grad-primary-hover);
   color: #fff;
   transform: translateY(-1px);
+}
+
+.authExternalIcon {
+  opacity: 0.9;
+  flex-shrink: 0;
 }
 
 .loginButton:disabled,
@@ -459,6 +466,15 @@
     gap: 4px;
     padding: 0 10px;
   }
+
+  .loginButtonPrimary {
+    width: 38px;
+    padding: 0;
+  }
+
+  .authExternalIcon {
+    display: none;
+  }
 }
 
 @media (max-width: 390px) {
@@ -478,6 +494,7 @@
     transition: none;
   }
 
+  .loginButtonPrimary:hover,
   .authActions > .loginButton:first-child:hover,
   .authMenu > .loginButton:hover {
     transform: none;

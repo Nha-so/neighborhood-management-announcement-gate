@@ -25,6 +25,15 @@ function formatBrandTitle(ward: string): string {
   return `${(core || ward.trim()).toLocaleUpperCase("vi-VN")} SỐ`;
 }
 
+const PORTAL_LOGIN_URL = "https://phuongduongnoi.quanlytodanpho.com";
+
+type SignInOption = {
+  label: string;
+  icon: "user" | "shield";
+  href: string;
+  external?: boolean;
+};
+
 type StatSegment = {
   key: string;
   icon: "area" | "users";
@@ -163,12 +172,16 @@ export function Header() {
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
   };
-  const signInOptions = [
+  const envSignInOptions = [
     { label: "Đăng nhập cư dân", icon: "user" as const, href: residentAppHref("/login") },
     { label: "Đăng nhập ủy quyền", icon: "shield" as const, href: authorizedLoginHref() },
-  ].filter((option): option is { label: string; icon: "user" | "shield"; href: string } =>
-    Boolean(option.href),
-  );
+  ].filter((option): option is SignInOption => Boolean(option.href));
+
+  const signInOptions: SignInOption[] =
+    envSignInOptions.length > 0
+      ? envSignInOptions
+      : [{ label: "Đăng nhập", icon: "user", href: PORTAL_LOGIN_URL, external: true }];
+  const singleSignIn = signInOptions.length === 1 ? signInOptions[0] : null;
 
   return (
     <header className={styles.header}>
@@ -207,7 +220,34 @@ export function Header() {
               </div>
             )}
 
-            {signInOptions.length > 0 && (
+            {singleSignIn ? (
+              <a
+                className={cn(styles.loginButton, styles.loginButtonPrimary)}
+                href={singleSignIn.href}
+                target={singleSignIn.external ? "_blank" : undefined}
+                rel={singleSignIn.external ? "noopener noreferrer" : undefined}
+                aria-label={
+                  singleSignIn.external
+                    ? `${singleSignIn.label} (mở tab mới)`
+                    : singleSignIn.label
+                }
+                title={
+                  singleSignIn.external
+                    ? "Mở trang đăng nhập trong tab mới"
+                    : undefined
+                }
+              >
+                <Icon name={singleSignIn.icon} size={17} />
+                <span className={styles.authLabel}>{singleSignIn.label}</span>
+                {singleSignIn.external && (
+                  <Icon
+                    name="externalLink"
+                    size={14}
+                    className={styles.authExternalIcon}
+                  />
+                )}
+              </a>
+            ) : (
               <>
                 <div className={styles.authActions} role="group" aria-label="Đăng nhập tài khoản">
                   {signInOptions.map(option => (
